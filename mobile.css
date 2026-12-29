@@ -1,0 +1,27 @@
+@media(max-width:760px){
+  .nav.wrap,div.sitebar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;padding-block:10px}
+  .nav .brand,.sitebar .brand{font-size:clamp(15px,4.9vw,20px);line-height:1.2;flex:1;min-width:0}
+  button.site-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;width:auto;padding:0 12px;color:#143b46;background:#f0f6f5;border:1px solid #b3cec9;border-radius:6px;font:600 15px system-ui;cursor:pointer}
+  .site-toggle:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+  .site-toggle[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+  #site-menu{flex:1 0 100%;display:grid;grid-template-columns:1fr;gap:0}
+  .site-toggle[aria-expanded=false]+#site-menu{display:none}
+  #site-menu a{display:flex;align-items:center;min-height:46px;padding:6px 10px;font-size:16px;border-top:1px solid #dce4e6;border-bottom:0}
+  #site-menu a[aria-current]{background:#edf5f2;box-shadow:inset 3px 0 #986334}
+  .hero{padding:22px 0;grid-template-columns:clamp(76px,24vw,112px) minmax(0,1fr);gap:16px}
+  .hero>div{display:contents}
+  .hero>div>*{grid-column:1/-1;margin:0}
+  .hero .portrait{grid-area:3/1;aspect-ratio:4/5;object-position:50% 10%;border-radius:8px;box-shadow:none}
+  .hero .role{grid-area:3/2;font-size:1rem;line-height:1.48}
+  .hero .actions{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+  .hero .button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:10px 6px}
+  .hero .lede{line-height:1.5}
+  .pagehead{padding:24px 0 10px}
+  .pagehead h2.lede{margin:12px 0;color:#176660;letter-spacing:0}
+  .pagehead h1:has(+h2.lede){margin-bottom:0}
+  .back,.backlink,.card>a,.feature>a{display:inline-flex;align-items:center;min-height:44px}
+  body select,body input:not([type=checkbox]):not([type=radio]),body textarea{font-size:16px!important;min-height:44px}
+  body header nav a,body header nav button{min-height:44px;display:inline-flex;align-items:center}
+}
+@media(min-width:761px){button.site-toggle{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
