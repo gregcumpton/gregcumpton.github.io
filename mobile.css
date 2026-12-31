@@ -25,3 +25,8 @@
 }
 @media(min-width:761px){button.site-toggle{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.quicklinks{display:flex;flex-wrap:wrap;gap:0 1.35rem;align-items:center;border-block:1px solid #c5d6d7;padding:6px 0;margin:0 0 24px}
+.quicklinks a{display:inline-flex;align-items:center;min-height:44px;font-size:1rem;font-weight:650;color:#155960;text-underline-offset:4px}
+nav[aria-label="Main navigation"] a:last-child{font-weight:750}
+@media(min-width:761px){nav[aria-label="Main navigation"]{display:flex;gap:clamp(12px,1.65vw,24px);flex-wrap:wrap}}
+@media(max-width:760px){.quicklinks{gap:0 16px}.quicklinks a{font-size:.94rem}.chapter{padding-block:22px}}
