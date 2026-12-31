@@ -16,3 +16,22 @@ html{scroll-padding-top:20px}body{font-size:17px;overflow-wrap:break-word}nav{ga
 @media(max-width:920px){.pathways>div{grid-template-columns:1fr 1fr}.opening{gap:4%}}
 @media(max-width:760px){.opening,.chapter{grid-template-columns:1fr;gap:22px;padding:26px 0}.photo{max-width:295px;margin:auto}.directory a{min-height:45px;gap:12px}.pathways{padding:23px}.chapter h2{margin:0}.chapter h3{font-size:1.45rem}.intro{font-size:1rem}.number{display:block;margin-bottom:6px}.opening .eyebrow{font-size:.69rem}.reading{gap:12px 19px}}
 @media(max-width:510px){.pathways>div{grid-template-columns:1fr;gap:14px}.pathways a{padding-top:10px}}
+
+.opening .intro a,.chapter a:not(.backtop){font-weight:600;color:#145c56;text-decoration-thickness:1px;text-underline-offset:3px}
+.opening .intro a:hover,.chapter a:hover{text-decoration-thickness:2px}
+.chapter ul{padding-left:1.2em;margin:18px 0;max-width:71ch}
+.chapter li{margin:0 0 13px;padding-left:4px}
+.chapter li::marker{color:#96622d}
+.chapter h3{text-wrap:balance}
+.opening .portrait{object-fit:contain;height:auto}
+@media(max-width:760px){
+ .opening{grid-template-columns:clamp(84px,25vw,126px) 1fr;gap:12px 17px}
+ .opening>div:first-child{display:contents}
+ .opening .photo{grid-area:1/1;width:100%;margin:0}
+ .opening .eyebrow{grid-area:1/2;font-size:.76rem;line-height:1.65;margin:0}
+ .opening h1,.opening .intro,.opening .directory{grid-column:1/-1;margin:0}
+ .opening h1{font-size:clamp(2rem,8.6vw,2.8rem);margin:4px 0}
+ .opening .directory{margin-top:6px}
+ .opening .portrait{box-shadow:0 4px 12px #142d401c}
+ .chapter li{padding-left:1px}
+}
