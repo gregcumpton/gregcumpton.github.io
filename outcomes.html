@@ -94,14 +94,15 @@ header a:focus-visible{outline-color:white}
 <h2><a id="earnLink" href="#earnings">Median earnings · 2025 dollars</a></h2>
 <div id="earnTracks" class="timeRow"></div>
 </div>
-<div class="legend"><span>— No figure here</span><span class="hatched">Withheld</span><span>* Pooled years</span><span class="gold">Large difference</span><span>Too soon · Beyond 2026</span></div>
+<div class="legend"><span>— No figure here</span><span class="hatched">Withheld · tap for details</span><span>* Pooled years</span><span class="gold">Large difference</span><span>Too soon · Beyond 2026</span></div>
+<p class="small"><strong>Withheld</strong> means the source suppressed a figure for a particular group. It doesn’t mean zero. The same source may report a number for another group in that period. Select the striped box to see which group was affected.</p>
 <p class="small">¹ ASALFS follows the <strong>program year</strong>, not each graduate’s second quarter. Q4 covers one quarter. Year 1 covers a year. Select any figure for the population, dates and source.</p>
 <details><summary>How to read gaps, ranges and differences</summary>
 <p>Employment Outcomes Support (EOS) can track recorded wages by quarter or aggregate four quarters of earnings. The overlay illustrates timing only. Coverage depends on the college, completion dates, record access, matching and privacy rules. A missing Texas wage record does not establish unemployment.</p>
 <p>Each column shows available measures for that follow-up period. Different sources count different people. PSEO measures qualifying work attachment, CREWS identifies graduates with Texas wages, and Scorecard tracks federal aid recipients outside school. A college exit cohort may include people who did not graduate.</p>
 <p>TXCOPE prefers a reported total. Where only subgroups are available, it labels them and shows their figures or range. Ranges span the lowest and highest displayed estimates, including alternate releases or middle reporting units. Select a tile to inspect the separate figures. Broader programs and all-credential substitutes stay in the <a href="#tables">evidence tables</a>.</p>
 <p>Gold flags a difference of at least 5 percentage points or 10% of the lower earnings figure between single estimates from different sources for one college. This visual guide excludes subgroup ranges and does not test statistical significance. Cohort and measurement differences can explain the spread.</p>
-<p>A dash means no usable matching figure in this collection. Withheld indicates at least one explicitly suppressed result. Too soon assumes a December completion and a follow-up ending after 2026. Pooled cohorts can still supply earlier observations. <a href="#sources">Check data sources</a> or <a href="outcomes-audit.html">audit a gap</a>.</p>
+<p>A dash means no usable matching figure in this collection. Publishers sometimes suppress results to protect privacy in small groups. The suppression flag alone doesn’t tell us why a particular figure was withheld. Too soon assumes a December completion and a follow-up ending after 2026. Pooled cohorts can still supply earlier observations. <a href="#sources">Check data sources</a> or <a href="outcomes-audit.html">audit a gap</a>.</p>
 <div id="asGap"></div></details>
 </section>
 <dialog id="readout" aria-label="Source evidence" hidden></dialog>
@@ -387,6 +388,7 @@ function aggregateRows(inputs,kind,nEligible){
  if(kind==='emp'&&pairs.length===obs.length){let n=pairs.reduce((s,p)=>s+p[0],0),d=pairs.reduce((s,p)=>s+p[1],0);z=v(100*n/d,cohort,'Count-weighted across observed reporting units: '+n.toLocaleString()+' / '+d.toLocaleString()+' · '+coverage,'pct',obs[0].pooled);z.summary=n.toLocaleString()+' / '+d.toLocaleString()+' · '+obs.length+'/'+nEligible+' units';}
  else{obs.sort((a,b)=>a.val-b.val||a.name.localeCompare(b.name));let mid=obs.length%2?[obs[Math.floor(obs.length/2)]]:[obs[obs.length/2-1],obs[obs.length/2]];z=v(mid[0].val,cohort,'Middle reported '+(kind==='emp'?'unit rate(s)':'unit median(s)')+'; not a statewide graduate result · '+coverage,obs[0].unit,obs[0].pooled);z.middle=mid;z.summary=obs.length+'/'+nEligible+' units · '+(mid.length===2?'two middle units':'middle unit');}
  }
+ if(z.val==='S')z.withheldUnits=[...seen.keys()].map(id=>DB.ids[id]||id).sort();
  (byH[h] ||= []).push(z);
  }
  for(const [h,zz] of Object.entries(byH)){zz.sort((a,b)=>Number(numeric(b.val))-Number(numeric(a.val))||String(a.cohort).localeCompare(String(b.cohort)));g.slots[h]={...zz[0],alternates:zz.slice(1)}}
@@ -499,7 +501,8 @@ function tracks(rows,key,q){
   const groups=timelineRows(rows,t,q,aw),tiles=[],hidden=[];
   for(const src of sources){
    const items=groups.get(src)||[],available=items.filter(x=>numeric(x.o.val));
-   if(items.some(x=>x.o.val==='S'))hidden.push(src);
+   const withheld=items.filter(x=>x.o.val==='S');
+   if(withheld.length)hidden.push({src,withheld});
    if(!available.length)continue;
    const direct=available.filter(x=>!x.subset),chosen=direct.length?direct:available;
    const values=chosen.flatMap(({o})=>(o.middle||[o]).map(x=>x.val));
@@ -522,7 +525,18 @@ function tracks(rows,key,q){
   const badge='<span class="eosMark '+(possible?'possible':'')+'">'+(possible?'EOS ✓':future?'Later':'Beyond')+'</span>';
   const compare=spread?'\n\nWhy gold? '+comparable.map(x=>x.src+' '+x.label).join(' · ')+'\n'+comparable.map(x=>x.src+' — '+guide[x.src][1]).join('\n')+'\nThe measures can cover different people. This flag is descriptive, not a statistical test.':'';
   let body=tiles.map(x=>'<button class="result'+(spread&&comparable.includes(x)?' contrast':'')+'" data-source="'+esc(x.src)+'" data-evidence="'+esc(kind+' · '+title+' · '+x.src+'\n'+(spread&&comparable.includes(x)?compare:guide[x.src][1])+'\n\n'+x.evidence)+'" aria-label="'+esc(kind+' '+title+' '+x.src+' '+x.label+' '+x.meta+' · view evidence')+'"><b>'+esc(x.label)+'</b><span>'+esc(shortSource[x.src]||x.src)+'</span>'+(x.meta?'<small>'+x.meta+'</small>':'')+'</button>').join('');
-  if(hidden.length)body+='<button class="withheld" data-evidence="'+esc(kind+' · '+title+'\nSuppression reported in at least one matching record from '+hidden.join(', ')+'. See the evidence tables for the affected groups.')+'">Withheld</button>';
+  for(const {src,withheld} of hidden){
+   const groups=[...new Set(withheld.map(({r,o})=>{
+    const scope=src==='PSEO'&&/(^| · )17$/.test(r.scope)?r.scope.replace(/17$/,'Award code 17 (research doctorate in the Census classification)'):r.scope.replace(/(^| · )(\d+)$/, '$1Award code $2');
+    const cohort=o.cohort?' · '+o.cohort.replace(/\*$/, ' (pooled years)'):'';
+    return scope+(r.tag?' · '+r.tag:'')+cohort+(o.withheldUnits?'\n'+o.withheldUnits.join(', '):'');
+   }))];
+   const publisher=src==='PSEO'?'U.S. Census Bureau · Post-Secondary Employment Outcomes (PSEO)':src;
+   const detail=kind+' · '+title+' · Withheld\n'+publisher+'\n\nThe source marked a figure needed for this result as suppressed. You can’t infer the value or the group size from that flag.'+
+    (tiles.some(x=>x.src===src)?' The number shown for this source comes from other published observations.':'')+
+    '\n\nAffected '+(groups.length===1?'group':'groups')+'\n'+groups.join('\n\n')+(src==='PSEO'&&groups.some(g=>g.includes('Award code 17'))?'\n\nThis is a historical reporting record. It does not establish which degrees the college offers today.':'');
+   body+='<button class="withheld" data-source="'+esc(src)+'" data-evidence="'+esc(detail)+'" aria-label="'+esc(kind+' '+title+' · Withheld by '+src+' · view affected groups')+'"><b>Withheld</b><span>'+esc(shortSource[src]||src)+'</span></button>';
+  }
   if(!body)body='<span class="noResult'+(future?' pending':'')+'">'+(future?'Too soon':'—')+'</span>';
   return '<div class="timeCell"><b>'+title+(emp&&t==='Q2'?'¹':'')+'</b>'+badge+body+'</div>';
  }).join('');
