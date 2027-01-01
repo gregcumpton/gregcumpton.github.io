@@ -23,7 +23,7 @@
 .timeCell .contrast,.gold{background:#fff0c7;color:#694409;border-color:#d2a44b}
 .timeCell .withheld,.hatched{background:repeating-linear-gradient(135deg,#e2e7ea 0 2px,#fafbfc 2px 6px);color:#394b56}
 .timeCell button:hover{border-color:#122e46}
-.timeCell .noResult{padding:13px 0;font-size:16px}.timeCell .pending{color:#657582;font-size:12px}
+.timeCell .noResult{padding:10px 0;font-size:16px;border:1px dashed #a4b9c2;color:#24465a;background:#f8fafb}.timeCell .noResult:hover{background:#e0ecef}#readout [data-gap-title]{display:block;color:#075a53;margin-bottom:5px}.timeCell .pending{color:#485968;font-size:12px}
 .timeCell .eosMark{display:none;color:#485968;padding:4px 0}
 #timeline.showEOS .eosMark{display:block}.eosMark.possible{background:#d6e9ff;color:#164c82;font-weight:750}
 .legend{font-size:13px;margin-top:8px}.legend span{padding:3px 5px;border-radius:3px}
@@ -33,14 +33,14 @@
 @media(min-width:1342px){.jumps{display:none}}
 @media(max-width:760px){#overview{padding:10px}.legend{gap:4px}#basis{margin:4px 0 10px}.timeRow{grid-template-columns:repeat(14,minmax(85px,1fr));min-width:calc(350% + 14px)}}
 @media(max-width:760px){
-.timeRow{min-width:0;width:max-content;grid-template-columns:40px 68px 40px 40px repeat(10,92px)}
+.timeRow{min-width:0;width:max-content;grid-template-columns:50px 68px 50px 50px repeat(10,92px)}
 .timeCell:nth-child(-n+4) .eosMark{font-size:11px;overflow-wrap:anywhere}
 .timeCell:nth-child(-n+4) .withheld{font-size:11px}
 .timeCell:nth-child(2) .result span{font-size:11px}
 .timeCell:nth-child(-n+4) .result small{overflow-wrap:anywhere;font-size:11px}
 }
 @media(max-width:359px){
-.timeRow{grid-template-columns:32px 65px 32px 32px repeat(10,88px)}
+.timeRow{grid-template-columns:36px 65px 36px 36px repeat(10,88px)}
 .timeCell:nth-child(-n+4){padding-inline:1px}
 }
 .timeCell{min-width:0}.timeCell .result{overflow-wrap:anywhere}
@@ -85,7 +85,7 @@ header a:focus-visible{outline-color:white}
 <button type="button" id="filterSwitch" aria-controls="filters" aria-expanded="false"><span id="currentFilters"></span><b id="filterAction">Edit filters ▾</b></button><div class="filters" id="filters"><div><label for="school">College</label><select id="school"></select></div><div><label for="year">Completion year</label><select id="year"></select></div><div id="awardBox"><label for="award">Credential</label><select id="award"><option value="all">All credential types</option><option value="assoc">Associate degree</option><option value="cert">Certificates</option><option value="bach">Bachelor’s degree</option><option value="osa">Occupational skills award</option><option value="iclc">ICLC</option></select></div><div class="cip-filters" id="fieldsBox"><div><label for="cipBroad">Broad field</label><select id="cipBroad"></select></div><div><label for="cipFamily">Program family (optional)</label><select id="cipFamily"></select></div><div><label for="cipDetail">Specific program (optional)</label><select id="cipDetail"></select></div><input id="field" type="hidden" value=""><p class="small" id="cipStatus"></p></div></div>
 <div role="alert" class="note" id="refreshError" hidden></div><section id="overview" class="section">
 <div class="timeHead"><p id="chosen" aria-live="polite"></p><label class="eosControl"><input id="eosToggle" type="checkbox" aria-controls="timeline eosNote">Show what EOS could measure</label></div>
-<p id="eosNote" class="small" hidden>EOS ✓ shows possible follow-up using Texas wage records through Q4 2025, assuming December completion. “Beyond” falls outside that window. “Later” extends past 2026. No EOS results are shown. <a href="eos.html">How Employment Outcomes Support works</a></p>
+<p id="eosNote" class="small" hidden>EOS ✓ shows possible follow-up using Texas wage records from Q1 2010 through Q4 2025, assuming December completion. “Earlier” predates that window. “Beyond” falls outside that window. “Later” extends past 2026. No EOS results are shown. <a href="eos.html">How Employment Outcomes Support works</a></p>
 <p id="basis" class="small"></p>
 <div class="jumps" aria-label="Jump to follow-up period"><button data-jump="0">Q1–Q4</button><button data-jump="4">Year 1</button><button data-jump="8">Year 5</button><button data-jump="13">Year 10</button></div>
 <div id="timeline" tabindex="0" role="region" aria-label="Employment and earnings by follow-up period. Scroll horizontally for later years.">
@@ -94,7 +94,7 @@ header a:focus-visible{outline-color:white}
 <h2><a id="earnLink" href="#earnings">Median earnings · 2025 dollars</a></h2>
 <div id="earnTracks" class="timeRow"></div>
 </div>
-<div class="legend"><span>— No figure here</span><span class="hatched">Withheld · tap for details</span><span>* Pooled years</span><span class="gold">Large difference</span><span>Too soon · Beyond 2026</span></div>
+<div class="legend"><span>— Tap for the reason and EOS coverage</span><span class="hatched">Withheld · tap for details</span><span>* Pooled years</span><span class="gold">Large difference</span><span>Too soon · Beyond 2026</span></div>
 <p class="small"><strong>Withheld</strong> means the source suppressed a figure for a particular group. It doesn’t mean zero. The same source may report a number for another group in that period. Select the striped box to see which group was affected.</p>
 <p class="small">¹ ASALFS follows the <strong>program year</strong>, not each graduate’s second quarter. Q4 covers one quarter. Year 1 covers a year. Select any figure for the population, dates and source.</p>
 <details><summary>How to read gaps, ranges and differences</summary>
@@ -102,7 +102,7 @@ header a:focus-visible{outline-color:white}
 <p>Each column shows available measures for that follow-up period. Different sources count different people. PSEO measures qualifying work attachment, CREWS identifies graduates with Texas wages, and Scorecard tracks federal aid recipients outside school. A college exit cohort may include people who did not graduate.</p>
 <p>TXCOPE prefers a reported total. Where only subgroups are available, it labels them and shows their figures or range. Ranges span the lowest and highest displayed estimates, including alternate releases or middle reporting units. Select a tile to inspect the separate figures. Broader programs and all-credential substitutes stay in the <a href="#tables">evidence tables</a>.</p>
 <p>Gold flags a difference of at least 5 percentage points or 10% of the lower earnings figure between single estimates from different sources for one college. This visual guide excludes subgroup ranges and does not test statistical significance. Cohort and measurement differences can explain the spread.</p>
-<p>A dash means no usable matching figure in this collection. Publishers sometimes suppress results to protect privacy in small groups. The suppression flag alone doesn’t tell us why a particular figure was withheld. Too soon assumes a December completion and a follow-up ending after 2026. Pooled cohorts can still supply earlier observations. <a href="#sources">Check data sources</a> or <a href="outcomes-audit.html">audit a gap</a>.</p>
+<p>A dash means no usable matching figure in this collection. Select a dash or “Too soon” to check the public sources and potential EOS coverage. Publishers sometimes suppress results to protect privacy in small groups. The suppression flag alone doesn’t tell us why a particular figure was withheld. Too soon assumes a December completion and a follow-up ending after 2026. Pooled cohorts can still supply earlier observations. <a href="#sources">Check data sources</a> or <a href="outcomes-audit.html">audit a gap</a>.</p>
 <div id="asGap"></div></details>
 </section>
 <dialog id="readout" aria-label="Source evidence" hidden></dialog>
@@ -494,6 +494,61 @@ function timelineRows(rows,t,q,aw){
  }
  return groups;
 }
+// The overview follows completers. Exit-based training measures stay in the workforce view.
+function publicGap(rows,t,emp,aw,q,y){
+ if(typeof t==='string'&&(!emp||t!=='Q2')){
+  return emp?'The public sources in this overview don’t report employment for '+t+' after graduation. ASALFS reports only the second quarter after the program year. Annual rates can’t tell us who worked in this quarter.':
+   'The earnings sources in this overview report annual figures. Dividing an annual median by four would not tell us the median pay for '+t+'.';
+ }
+ const slot=t==='Q2'?'ASALFS Q2':t;
+ const schedule=emp?{'ASALFS':['Q2'],'PSEO':[1,5,10],'Texas CREWS':[1],'College Scorecard':[1,2,3,4,5,7]}:
+  {'PSEO':[1,5,10],'Texas CREWS':[1,3,5,8,10],'College Scorecard':[1,2,3,4,5,7],'ED planning':[3,4],'STATS':[4]};
+ const candidates=Object.keys(schedule).filter(src=>schedule[src].includes(t));
+ if(!candidates.length)return 'None of the public sources in this overview measures '+(emp?'employment':'earnings')+' at Year '+t+'. A result from a neighboring year cannot fill this gap.';
+ function explain(src){
+  if(src==='ASALFS'&&y<2006)return 'TXCOPE has not validated this earlier reporting year.';
+  if(src==='ASALFS'&&aw!=='all')return 'The report combines credentials. It cannot isolate the credential you selected.';
+  if(src==='STATS')return 'No official results in this snapshot.';
+  if(src==='ED planning'&&!q)return 'These estimates are for specific programs. Choose a field to check coverage.';
+  if(src==='College Scorecard'&&!q&&(aw!=='all'||t===2))return t===2?'Year 2 appears only in program data here. Select a field to check for a result.':'Choose a field to check for credential-specific results.';
+  const notes=new Set();let broader=false;
+  for(const r of rows){
+   const z=r.slots[slot];if(r.src!==src||!z)continue;
+   const code=nativeCode(r);
+   for(const o of [z,...z.alternates||[]]){
+    if(r.context||o.context||/^Context ·/.test(r.scope)||q&&code&&!code.startsWith(q)){
+     if(numeric(o.val))broader=true;
+     continue;
+    }
+    const msg=String(o.val);
+    if(msg==='N')notes.add('The source could not compute an estimate.');
+    else if(msg==='U'||msg==='Mixed missing statuses')notes.add('The available records do not establish a single reason.');
+    else if(msg==='Price basis unverified')notes.add('The dollar year could not be verified.');
+    else if(/No cohort|No matching cohort/.test(msg))notes.add('No matching cohort in the loaded data.');
+    else if(/not mapped|not imported/i.test(msg))notes.add('TXCOPE lacks a linked report for this selection.');
+    else if(/No matching|not released at this grain/.test(msg))notes.add('No match at this level of detail.');
+   }
+  }
+  if(broader)return 'A broader group has a figure, but it cannot stand in for this selection.';
+  if(src==='PSEO'&&q.length>(emp?2:5))return 'The field categories here are broader than the selected program.';
+  return notes.size?[...notes].join(' '):'No usable match for this selection in the loaded records.';
+ }
+ const prefix=t==='Q2'?'ASALFS measures Q2 after the program year, which can differ from a graduate’s own second quarter.\n\n':'';
+ return prefix+candidates.map(src=>src+' — '+explain(src)).join('\n\n');
+}
+function gapButton(rows,t,emp,aw,q,y,end,future,possible){
+ const quarter=typeof t==='string',period=periodName(t),kind=emp?'Employment':'Median earnings';
+ const date=quarter?t+' '+end:String(end);
+ const timing=future?'This follow-up ends after the 2026 reference year. Earlier results from pooled cohorts cannot establish an outcome for this class alone.\n\n':'';
+ const answer=possible?'Potentially. '+date+' falls within the wage record window.':
+  end<2010?'Not with this window. '+date+' would require earlier wage records.':
+  future?'Not yet in this snapshot. The follow-up period must end and the wage records must become available.':'Not with this snapshot. '+date+' requires wage records after Q4 2025.';
+ const measure=emp?'EOS could calculate the share of graduates with recorded Texas wages '+(quarter?'in that quarter.':'in at least one quarter of that year.')+' A missing wage record alone cannot establish unemployment.':
+  'EOS could calculate median '+(quarter?'quarterly pay':'annual pay by summing each worker’s four quarters first')+' for graduates with recorded Texas wages.';
+ const title=kind+' · '+period+' · '+end;
+ const text=JSON.stringify([title,timing+publicGap(rows,t,emp,aw,q,y),answer+' '+measure+'\n\nThis assumes December '+y+' completion and Q1 2010–Q4 2025 wage records. Actual results require participating colleges’ completion records, a valid match and enough observations to protect privacy.']);
+ return '<button type="button" class="noResult'+(future?' pending':'')+'" data-gap="true" data-evidence="'+esc(text)+'" aria-haspopup="dialog" aria-label="'+esc(kind+' '+period+' · '+(future?'Too soon':'No figure')+' · Why and could EOS help?')+'">'+(future?'Too soon':'—')+'</button>';
+}
 function tracks(rows,key,q){
  const emp=key==='emp',aw=$('award').value,y=+$('year').value,all=$('school').value==='ALLCC';
  const number=x=>emp?pct(x):fmt(x);
@@ -520,9 +575,9 @@ function tracks(rows,key,q){
   const comparable=tiles.filter(x=>!x.subset&&x.lo===x.hi);
   const spread=!all&&comparable.some(x=>comparable.some(z=>x.lo>z.lo&&(emp?x.lo-z.lo>=5:x.lo-z.lo>=Math.abs(z.lo)*.1)));
   const end=y+(i<4?1:t),future=end>2026;
-  const possible=end<=2025;
+  const possible=end>=2010&&end<=2025;
   const title=periodName(t),kind=emp?'Employment':'Median earnings';
-  const badge='<span class="eosMark '+(possible?'possible':'')+'">'+(possible?'EOS ✓':future?'Later':'Beyond')+'</span>';
+  const badge='<span class="eosMark '+(possible?'possible':'')+'">'+(possible?'EOS ✓':future?'Later':end<2010?'Earlier':'Beyond')+'</span>';
   const compare=spread?'\n\nWhy gold? '+comparable.map(x=>x.src+' '+x.label).join(' · ')+'\n'+comparable.map(x=>x.src+' — '+guide[x.src][1]).join('\n')+'\nThe measures can cover different people. This flag is descriptive, not a statistical test.':'';
   let body=tiles.map(x=>'<button class="result'+(spread&&comparable.includes(x)?' contrast':'')+'" data-source="'+esc(x.src)+'" data-evidence="'+esc(kind+' · '+title+' · '+x.src+'\n'+(spread&&comparable.includes(x)?compare:guide[x.src][1])+'\n\n'+x.evidence)+'" aria-label="'+esc(kind+' '+title+' '+x.src+' '+x.label+' '+x.meta+' · view evidence')+'"><b>'+esc(x.label)+'</b><span>'+esc(shortSource[x.src]||x.src)+'</span>'+(x.meta?'<small>'+x.meta+'</small>':'')+'</button>').join('');
   for(const {src,withheld} of hidden){
@@ -537,7 +592,7 @@ function tracks(rows,key,q){
     '\n\nAffected '+(groups.length===1?'group':'groups')+'\n'+groups.join('\n\n')+(src==='PSEO'&&groups.some(g=>g.includes('Award code 17'))?'\n\nThis is a historical reporting record. It does not establish which degrees the college offers today.':'');
    body+='<button class="withheld" data-source="'+esc(src)+'" data-evidence="'+esc(detail)+'" aria-label="'+esc(kind+' '+title+' · Withheld by '+src+' · view affected groups')+'"><b>Withheld</b><span>'+esc(shortSource[src]||src)+'</span></button>';
   }
-  if(!body)body='<span class="noResult'+(future?' pending':'')+'">'+(future?'Too soon':'—')+'</span>';
+  if(!body)body=gapButton(rows,t,emp,aw,q,y,end,future,possible);
   return '<div class="timeCell"><b>'+title+(emp&&t==='Q2'?'¹':'')+'</b>'+badge+body+'</div>';
  }).join('');
 }
@@ -610,6 +665,15 @@ $('overview').addEventListener('click',e=>{
  const d=$('readout'),close=document.createElement('button');
  close.textContent='Close';close.onclick=()=>d.close();
  d.replaceChildren(close,document.createTextNode($('chosen').textContent+'\n'+b.dataset.evidence));
+ if(b.dataset.gap){
+  const [title,why,eos]=JSON.parse(b.dataset.evidence);
+  d.replaceChildren(close,document.createTextNode($('chosen').textContent+'\n'+title+'\n\n'));
+  for(const [heading,detail] of [['Why is there no figure?',why],['Could EOS fill this gap?',eos]]){
+   const h=document.createElement('strong');h.dataset.gapTitle='';h.textContent=heading;
+   d.append(h,detail+'\n\n');
+  }
+  const link=document.createElement('a');link.href='eos.html';link.textContent='How Employment Outcomes Support works';d.append(link);
+ }
  if(b.dataset.source){
   const link=document.createElement('a');link.href=guide[b.dataset.source][2];link.textContent='View '+b.dataset.source+' source ↗';link.target='_blank';link.rel='noopener';
   d.append('\n\n',link);
