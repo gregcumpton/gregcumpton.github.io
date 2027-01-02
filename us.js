@@ -2,9 +2,16 @@
 const $=id=>document.getElementById(id),nc=region==='NC',num=v=>v.toLocaleString('en-US'),money=v=>'$'+num(v),pct=v=>(100*v).toFixed(1)+'%',escapeText=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const cache={},param=new URLSearchParams(location.search);
 let loadId=0,current,first=true;
+let changes=[];
+function recordChange(id,wanted,shown){
+ if(wanted&&wanted!==shown)changes.push((id==='year'?'Cohort':id.charAt(0).toUpperCase()+id.slice(1))+' changed to '+shown+' because the requested selection is unavailable.');
+}
+function reportChange(){
+ const box=$('status');box.textContent=changes.join(' ');changes=[];
+}
 function fill(id,values,prefer){
  const sel=$(id),v=values.includes(prefer)?prefer:values.includes(sel.value)?sel.value:values[0];
- sel.replaceChildren(...values.map(x=>new Option(x==='2020-2024'?'2020–24 pooled':x,x)));sel.value=v;return v
+ recordChange(id,first?param.get(id):sel.value,v);sel.replaceChildren(...values.map(x=>new Option(x==='2020-2024'?'2020–24 pooled':x,x)));sel.value=v;return v
 }
 function source(k){
  if(!cache[k])cache[k]=new Promise((resolve,reject)=>{
@@ -21,7 +28,7 @@ async function load(){
  const mode=nc?'nc':$('mode').value;
  const set=await source(nc?'nc'+parts[$('college').value]:mode);if(n!==loadId)return;
  if(!nc)fill('college',Object.keys(set).sort(),first?param.get('college')||'Kirkwood Community College':null);
- current=set[$('college').value];$('results').hidden=false;update();first=false;$('status').textContent='';$('results').hidden=false
+ current=set[$('college').value];$('results').hidden=false;update();first=false;$('results').hidden=false
  }catch(e){if(n===loadId){$('status').textContent='Could not open these data. Reload in a current browser or follow the source link under How to read these results.';console.error(e)}}
 }
 function update(){
@@ -41,10 +48,11 @@ function update(){
  return {label,t,r,rate,pay}
  });
  const value=(v,j)=>v===null?'—':v===-2?'Check source':v<0?'Withheld':j===0?pct(v):money(v);
- const labels=['Employment',non?'Median quarterly pay':'Median annual pay'];
+ const labels=[nc?'NC wage match':non?'Employment':'Employment among non-enrolled',non?'Median quarterly pay':'Median annual pay'];
  $('track').innerHTML='<table><thead><tr><th>'+src+'</th>'+periods.map(p=>'<th>'+p+'</th>').join('')+'</tr></thead><tbody>'+labels.map((l,j)=>'<tr><th scope="row">'+l+'</th>'+cells.map((c,i)=>{let v=j?c.pay:c.rate;return '<td><button data-i="'+i+'" data-j="'+j+'" class="'+(v===null||v<0?'gap':'')+'" aria-label="'+l+' '+c.label+' '+value(v,j)+'">'+value(v,j)+'</button></td>'}).join('')+'</tr>').join('')+'</tbody></table>';
  $('track').scrollLeft=0; $('track').scrollLeft=non?0:Math.max(0,$('track').querySelector('td:nth-child(6)').getBoundingClientRect().left-$('track').querySelector('td').getBoundingClientRect().left);
  $('instruction').textContent=src+' · Published dollars. Select a value, dash or withheld cell for its definition. '+(non?'':'Scroll left for quarters and right for later years.');
+ if(cells.some(c=>c.rate===-2))$('instruction').textContent+=' Check source means the published match count exceeds the eligible count. Employment is excluded. Interpret pay with caution.';
  $('note').replaceChildren();
  $('track').onclick=e=>{let b=e.target.closest('button');if(!b)return;let c=cells[b.dataset.i],j=+b.dataset.j,v=j?c.pay:c.rate,r=c.r;
  $('track').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));
@@ -53,8 +61,8 @@ function update(){
  $('extension').textContent='A local partner could request quarterly matches and longer follow-up, including earlier cohorts if records are retained. This would require college and workforce agency agreements, funding and privacy review. Suppression would still apply. Texas EOS does not supply these data.';
  let count=k=>cells.filter(c=>c[k]!=null&&c[k]>=0).length;
  $('audit').textContent=periods.length+' periods shown. Employment available in '+count('rate')+', pay in '+count('pay')+', both in '+cells.filter(c=>c.rate!=null&&c.rate>=0&&c.pay!=null&&c.pay>=0).length+'. Coverage refers to this selection only. Dashes include periods outside the published range.';
- $('save').onclick=()=>{let csv=[[ 'Source','College','Pathway','Award','Program','Cohort','Period','Employment',labels[1],'Matched','Eligible population'],...cells.map(c=>[src,college,non?'Noncredit':'Credit',a,f,y,c.label,value(c.rate,0),value(c.pay,1),...[1,0].map(j=>!c.r||c.rate===-2?'':c.r[j]<0?'Withheld':c.r[j])])].map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');let b=document.createElement('a');b.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));b.download=region+'-outcomes-'+y+'.csv';b.click();setTimeout(()=>URL.revokeObjectURL(b.href),5000)};
- federal(college,non)
+ $('save').onclick=()=>{let csv=[[ 'Source','College','Pathway','Award','Program','Cohort','Period','Employment',labels[1],'Matched','Eligible population','Basis','Quality note'],...cells.map(c=>[src,college,nc?'Credential completers':non?'Noncredit':'Credit',a,f,y,c.label,value(c.rate,0),value(c.pay,1),...[1,0].map(j=>!c.r||c.rate===-2?'':c.r[j]<0?'Withheld':c.r[j]),$('base').textContent,c.rate===-2?'Employment excluded because matches exceed eligible count. Pay is as published.':''])].map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');let b=document.createElement('a');b.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));b.download=region+'-outcomes-'+y+'.csv';b.click();setTimeout(()=>URL.revokeObjectURL(b.href),5000)};
+ reportChange();federal(college,non)
 }
 function federal(s,non){
  const ids=links[region+s],box=$('fed');box.innerHTML='';if(!ids||non){box.innerHTML='<h2>Federal coverage</h2><p>'+(non?'Noncredit enrollment is a separate population. Switch to credit for federal degree and certificate information.':'Choose an individual college to explore federal evidence. Campus estimates cannot be averaged to get a statewide median.')+'</p>';return}
@@ -70,7 +78,7 @@ function federal(s,non){
  }
  box.insertAdjacentHTML('beforeend','<p class="muted"><a href="https://collegescorecard.ed.gov/data/">College Scorecard</a> · October 2026 field file. Median earnings for working, non-enrolled federal aid recipients. Each horizon uses a different pair of completion years shown in parentheses. Do not interpret these as pay growth for one class.</p>');
  if(ps[s]?.length){
- let d=document.createElement('details');box.append(d);d.innerHTML='<summary>Census PSEO · cross-state earnings by award</summary><p>Median annual earnings of graduates meeting Census work and earnings thresholds. Years start in January after graduation. All fields pooled within each award, in Census release dollars. A dash means no usable estimate in this file.</p><div class="scroll"><table><tr><th>Credential</th><th>Classes</th><th>Year 1</th><th>Year 5</th><th>Year 10</th></tr>'+ps[s].map(([a,y,n,...w])=>'<tr><td>'+({'01':'Certificate under 1 year','02':'Certificate 1 to under 2 years','03':'Associate','04':'Certificate 2 to under 4 years','05':'Bachelor'})[a]+'</td><td>'+y+'–'+(y+n-1)+'</td>'+w.map(v=>'<td>'+(v==null?'—':money(v))+'</td>').join('')+'</tr>').join('')+'</table></div><a href="https://lehd.ces.census.gov/data/pseo/latest_release/ia/">Iowa files</a> · <a href="https://lehd.ces.census.gov/data/pseo_documentation.html">Definitions</a>'
+ let d=document.createElement('details');box.append(d);d.innerHTML='<summary>Census PSEO · cross-state earnings by award</summary><p>Median annual earnings of graduates meeting Census work and earnings thresholds. Years start in January after graduation. All fields pooled within each award, in 2023 dollars. A dash means no usable estimate in this file. A later period may be unpublished or protected.</p><div class="scroll"><table><tr><th>Credential</th><th>Classes</th><th>Year 1</th><th>Year 5</th><th>Year 10</th></tr>'+ps[s].map(([a,y,n,...w])=>'<tr><td>'+({'01':'Certificate under 1 year','02':'Certificate 1 to under 2 years','03':'Associate','04':'Certificate 2 to under 4 years','05':'Bachelor'})[a]+'</td><td>'+y+'–'+(y+n-1)+'</td>'+w.map(v=>'<td>'+(v==null?'—':money(v))+'</td>').join('')+'</tr>').join('')+'</table></div><a href="https://lehd.ces.census.gov/data/pseo/latest_release/ia/">Iowa files</a> · <a href="https://lehd.ces.census.gov/data/pseo_documentation.html">Definitions</a>'
  }else if(nc)box.insertAdjacentHTML('beforeend','<p>The <a href="https://lehd.ces.census.gov/data/pseo/latest_release/nc/">North Carolina Census PSEO file</a> lists university partners. No university estimate replaces a community college result here.</p>')
 }
 if(nc)fill('college',Object.keys(parts),param.get('college')||'Wake Technical Community College');

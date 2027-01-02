@@ -5,11 +5,18 @@ const defaults={MN:['Normandale Community College','All awards','2023','DEED GEO
 const [campus,degree,cohort,provider]=defaults[region];
 let db,first=true;
 const query=new URLSearchParams(location.search);
+let changes=[];
+function recordChange(id,wanted,shown){
+ if(wanted&&wanted!==shown)changes.push((id==='year'?'Cohort':id.charAt(0).toUpperCase()+id.slice(1))+' changed to '+shown+' because the requested selection is unavailable.');
+}
+function reportChange(){
+ const box=$('status');box.textContent=changes.join(' ');changes=[];
+}
 function fill(id,items,fallback){
  const select=$(id),wanted=first?query.get(id):select.value;
  select.replaceChildren(...items.map(v=>new Option(v,v)));
  select.value=items.includes(wanted)?wanted:items.includes(fallback)?fallback:items[0];
- return select.value
+ recordChange(id,wanted,select.value);return select.value
 }
 function update(){
  const college=$('college').value,awards=db[college],a=fill('award',Object.keys(awards).sort(),degree),fields=awards[a];
@@ -21,7 +28,7 @@ function update(){
  history.replaceState(null,'',url);
  const endpoint=mn?8:10;
  const periods=['Q1','Q2','Q3','Q4',...Array.from({length:endpoint},(_,i)=>'Year '+(i+1))];
- const labels=['Employment',oh?'Annualized pay':'Median annual pay',...(mn?['Median hourly pay']:[])];
+ const labels=[me?'Any Maine wages':mn?'Minnesota wage match':'Ohio wage match',oh?'Median annualized pay':me?'Median pay · qualifying wages':'Median annual pay',...(mn?['Median hourly pay']:[])];
  const cells=periods.map((label,i)=>{
   const t=i-3,r=series[t],g=r?.[0],e=r?.[1],pay=r?.[2]??null;
   let rate=null;
@@ -38,6 +45,10 @@ function update(){
  track.scrollLeft=start.getBoundingClientRect().left-track.querySelector('td').getBoundingClientRect().left;
  $('instruction').textContent='Select any value or gap for the source definition. Scroll left for earlier quarters and right for later years. '+(mn?'N/A* marks a cell the state does not report numerically.':'');
  const context=$('context');context.textContent='';
+ if(me&&series[1]&&series[1][1]>=0&&series[1][3]>=0){
+  const [all,found,,qual]=series[1];
+  context.textContent='Year 1 · '+num(found)+' of '+num(all)+' graduates had Maine wages. '+num(qual)+' met the wage threshold. That leaves '+num(found-qual)+' with recorded wages below the threshold. A graduate can contribute more than one qualifying credential to the median.';
+ }
  if(mn&&series[2]){
   const [g,e,w,h,rate,school,unknown]=series[2];
   if([rate,school,unknown].every(x=>x>=0))context.textContent='Year 2 · '+pct(rate)+' had Minnesota wages, '+pct(school)+' continued in Minnesota education without a wage match and '+pct(unknown)+' had an unknown employment outcome. Percentages may differ from 100% due to rounding.';
@@ -48,10 +59,10 @@ function update(){
   track.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));
   const c=cells[+b.dataset.i],j=+b.dataset.j,v=c.values[j],r=c.r;
   let reason='';
-  if(c.t<1)reason='The source does not publish this separate quarter here. '+(oh?'The Year 1 observation uses quarter 4 and annualizes its pay.':me?'The first annual window starts in quarter 3.':'The hourly series begins in the second year.');
-  else if(v==null)reason=mn?(j===0?'The state employment status table reports the second year only.':j===2?'This hourly window is outside the published periods or unavailable for this cohort.':'No annual median is available here for this year and cohort.'):'There is no matching row for this follow-up in the source release. A later cohort may not have reached this period.';
+  if(c.t<1)reason='The source does not publish a separate figure in this column. '+(oh?'The Year 1 observation uses quarter 4 and annualizes its pay.':me?'The first annual window starts in quarter 3.':'The hourly series begins in the second year.');
+  else if(v==null)reason=mn?(j===0?'The state employment status table reports the second year only.':j===2?'This hourly window is outside the published periods or unavailable for this cohort.':'No annual median is available here for this year and cohort.'):'There is no matching row for this follow-up in the source release. The cohort may not have reached this period when the file was released.';
   else if(v<0)reason=oh?'The workbook has no usable number here. Small groups or insufficient follow-up can prevent publication.':mn?'The state marked this value unavailable. Small groups may be protected.':'Maine masks small groups. A protected count or median cannot be treated as zero.';
-  else if(!j)reason=(r[1]>=0&&r[0]>0?num(r[1])+' of '+num(r[0])+' graduates matched. ':'')+(me?'Any covered Maine wages during quarters '+(4*c.t-1)+'–'+(4*c.t+2)+'.':oh?'Ohio wage match in quarter '+(4*c.t)+' after completion.':'Share with Minnesota wages in the second year after graduation.');
+  else if(!j)reason=(Number.isFinite(r[1])&&r[1]>=0&&r[0]>0?num(r[1])+' of '+num(r[0])+' graduates matched. ':'')+(me?'Any covered Maine wages during quarters '+(4*c.t-1)+'–'+(4*c.t+2)+'.':oh?'Ohio wage match in quarter '+(4*c.t)+' after completion.':'Share with Minnesota wages in the second year after graduation.');
   else if(me)reason='Median wages for quarters '+(4*c.t-1)+'–'+(4*c.t+2)+' among those who meet Maine’s full-time wage threshold. '+(r[3]>0?num(r[3])+' graduates met that threshold.':'')+' The median is calculated by credential.';
   else if(oh)reason='Median earnings in quarter '+(c.t*4)+' multiplied by four, with the publisher’s inflation adjustment. Actual pay over the full year may differ.';
   else reason=j===2?'Median hourly wage in the first three months of this year.':'Annual median wages published by Minnesota DEED for this year.';
@@ -61,11 +72,11 @@ function update(){
  const has=x=>x!=null&&x>=0;
  $('audit').textContent=periods.length+' periods displayed. '+labels.map((l,j)=>l+' available in '+cells.filter(c=>has(c.values[j])).length).join(' · ')+'. Both employment and '+(oh?'annualized':'annual')+' pay appear in '+cells.filter(c=>c.values.slice(0,2).every(has)).length+' periods. This count includes gaps outside the source’s reporting window.';
  $('save').onclick=()=>{
- const rows=[['Source','College','Award','Program','Cohort','Period',...labels,'Basis'],...cells.map(c=>[provider,college,a,f,y,c.label,...c.values.map(val),$('base').textContent])];
+ const rows=[['Source','College','Award','Program','Cohort','Period',...labels,'Basis','Source notes'],...cells.map(c=>[provider,college,a,f,y,c.label,...c.values.map(val),$('base').textContent,$('context').textContent])];
  const blob=new Blob([rows.map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
  const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=region+'-outcomes-'+y+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
  };
- federal(college,false)
+ reportChange();federal(college,false)
 }
 async function init(){
  const tag=document.createElement('script');tag.src='us-'+region.toLowerCase()+'.js';
@@ -75,7 +86,7 @@ async function init(){
  fill('college',Object.keys(db).sort(),campus);$('results').hidden=false;update();
  for(const id of ['college','award','program','year'])$(id).onchange=update;
  $('extend').onchange=()=>{$('extension').hidden=!$('extend').checked};
- $('status').textContent=''
+
 }
 init().catch(e=>{$('status').textContent='Data could not load. Try a current browser or follow the source link under How to read these results.';console.error(e)});
 function federal(s,non){
@@ -92,6 +103,6 @@ function federal(s,non){
  }
  box.insertAdjacentHTML('beforeend','<p class="muted"><a href="https://collegescorecard.ed.gov/data/">College Scorecard</a> · October 2026 field file. Median earnings for working, non-enrolled federal aid recipients. Each horizon uses a different pair of completion years shown in parentheses. Do not interpret these as pay growth for one class.</p>');
  if(ps[s]?.length){
- let d=document.createElement('details');box.append(d);d.innerHTML='<summary>Census PSEO · cross-state earnings by award</summary><p>Median annual earnings of graduates meeting Census work and earnings thresholds. Years start in January after graduation. All fields pooled within each award, in Census release dollars. A dash means no usable estimate in this file.</p><div class="scroll"><table><tr><th>Credential</th><th>Classes</th><th>Year 1</th><th>Year 5</th><th>Year 10</th></tr>'+ps[s].map(([a,y,n,...w])=>'<tr><td>'+({'01':'Certificate under 1 year','02':'Certificate 1 to under 2 years','03':'Associate','04':'Certificate 2 to under 4 years','05':'Bachelor'})[a]+'</td><td>'+y+'–'+(y+n-1)+'</td>'+w.map(v=>'<td>'+(v==null?'—':money(v))+'</td>').join('')+'</tr>').join('')+'</table></div><a href="https://lehd.ces.census.gov/data/pseo/latest_release/'+region.toLowerCase()+'/">Census files</a> · <a href="https://lehd.ces.census.gov/data/pseo_documentation.html">Definitions</a>'
+ let d=document.createElement('details');box.append(d);d.innerHTML='<summary>Census PSEO · cross-state earnings by award</summary><p>Median annual earnings of graduates meeting Census work and earnings thresholds. Years start in January after graduation. All fields pooled within each award, in 2023 dollars. A dash means no usable estimate in this file. A later period may be unpublished or protected.</p><div class="scroll"><table><tr><th>Credential</th><th>Classes</th><th>Year 1</th><th>Year 5</th><th>Year 10</th></tr>'+ps[s].map(([a,y,n,...w])=>'<tr><td>'+({'01':'Certificate under 1 year','02':'Certificate 1 to under 2 years','03':'Associate','04':'Certificate 2 to under 4 years','05':'Bachelor'})[a]+'</td><td>'+y+'–'+(y+n-1)+'</td>'+w.map(v=>'<td>'+(v==null?'—':money(v))+'</td>').join('')+'</tr>').join('')+'</table></div><a href="https://lehd.ces.census.gov/data/pseo/latest_release/'+region.toLowerCase()+'/">Census files</a> · <a href="https://lehd.ces.census.gov/data/pseo_documentation.html">Definitions</a>'
  }
 }
